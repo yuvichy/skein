@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="docs/media/hero.png" width="100%" alt="The panel open under the notch: the last chats on the left, the ones at work with their agents as lines on a pane of glass on the right">
-</p>
-
 <h1 align="center">Notch hub</h1>
 
 <p align="center">
@@ -10,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/demo.webp" width="100%" alt="Ten seconds: the panel opens, a chat finishes, Enter is held to put it away, a question arrives and is answered with the arrow keys">
+  <img src="docs/media/hero.png" width="100%" alt="The panel open under the notch: the last chats on the left, the ones at work with their agents as lines on a pane of glass on the right">
 </p>
 
 Run five chats at once and the work is no longer writing code. It is knowing which one is stuck, which one is done, and which one has been waiting twenty minutes for a yes.
@@ -19,23 +15,30 @@ Notch hub puts that beside the notch. Closed, it is two short facts: how many ch
 
 ## Read the lines
 
-<img src="docs/media/lines.png" width="100%" alt="The lines close up">
-
 Time runs from left to right, and the right end is now.
 
-| | |
-|---|---|
-| **Filled dot** | the chat itself |
-| **Open circle** | an agent it started, still at work |
-| **A line that bends back** | a step or an agent that is over, joining the chat again where it ended |
-| **Green bead** | a commit |
-| **Green swelling** | a result: a page or file the chat showed, a pull request, or work that went into the main branch. Point at it to see what it is. If it is something to look at, a click opens it |
-| **Purple bundle** | an ultracode run, one thread for each agent, grouped by phase |
-| **Dim bundle** | things that only wait, folded together until you click |
+<table>
+  <tr>
+    <td width="52%"><img src="docs/media/lines.png" alt="The lines close up"></td>
+    <td>
+      <b>Filled dot</b><br>the chat itself<br><br>
+      <b>Open circle</b><br>an agent it started, still at work<br><br>
+      <b>A line that bends back</b><br>a step or an agent that is over, back in the chat where it ended<br><br>
+      <b>Green bead</b><br>a commit<br><br>
+      <b>Green swelling</b><br>a result: a page or file the chat showed, a pull request, or work that went into the main branch<br><br>
+      <b>Purple bundle</b><br>an ultracode run, one thread for each agent, grouped by phase<br><br>
+      <b>Dim bundle</b><br>things that only wait
+    </td>
+  </tr>
+</table>
 
-The chat with the most going on is spread out by itself. Click another one to spread that instead.
+Point at a result to see what it is, and click to open it if it is something to look at. The chat with the most going on is spread out by itself. Click another one to spread that instead.
 
 ## What comes to you
+
+<p align="center">
+  <img src="docs/media/demo.webp" width="100%" alt="Ten seconds: the panel opens, a chat finishes, Enter is held to put it away, a question arrives and is answered with the arrow keys">
+</p>
 
 <table>
   <tr>
@@ -67,10 +70,10 @@ git clone https://github.com/yuvichy/notch-hub.git && cd notch-hub
 app/install.sh quick        # builds it (a few minutes), starts it now and at every login
 ```
 
-It shows your chats right away. To answer questions and permissions from the notch as well, connect Claude Code:
+It shows your chats right away. To answer questions and permissions from the notch as well, connect Claude Code. This adds two hooks to `~/.claude/settings.json` and keeps a copy of the file as it was:
 
 ```sh
-app/hooks/connect.py add    # adds two hooks to ~/.claude/settings.json and keeps a copy of the file
+app/hooks/connect.py add
 ```
 
 To disconnect and stop it:
@@ -84,12 +87,10 @@ Its records and a copy of the app stay in `~/.local/state/autopilot-app`, and it
 
 ## Keys
 
-| | |
-|---|---|
-| **Arrows** | move between answers or chats |
-| **Hold Enter** | on the open page: go to Claude. On a reply: put it away. On a question: send the answer that is lit |
-| **Escape** | close the page, or stop writing. A question stays until you answer it or click Later |
-| **Space** | tick, where a question takes several answers |
+- **Arrows** move between answers or chats.
+- **Hold Enter** and let go: on the open page it takes you to Claude, on a reply it puts it away, on a question it sends the answer that is lit.
+- **Escape** closes the page, or stops writing. A question stays until you answer it or click Later.
+- **Space** ticks, where a question takes several answers.
 
 More in [docs/keyboard.md](docs/keyboard.md), including the rules for when it may listen to a key at all.
 
