@@ -184,7 +184,9 @@ private func seen(_ all: [Beads.Bead]) -> [Beads.Bead] { all.filter { $0.high > 
     var r = Rows(); r.look(f) { Lines.said($0, f, isWide: false) }
     let l = Lines(f, rows: r, isWide: f.isWide, bar: nil), p = l.picture(at: f.now), words = l.words.map(\.text)
     check(!p.rings.contains { $0.id == "lost" } && p.rings.contains { $0.id == "half" } && !p.strands.contains { $0.id.hasPrefix("lost") })
-    check(words.contains("Garden plan") && words.contains("Seed scout")); check(words.contains("1 chat at work"), "\(words)")
+    check(words.contains("Garden plan") && words.contains("Seed scout"))
+    // How many are at work stands beside the camera, open as closed.
+    check((Lines.strip(f).title + Lines.strip(f).words).hasPrefix("Star map"), "\(Lines.strip(f))"); check(!words.contains { $0.hasSuffix("at work") }, "\(words)")
     // Only the one that is over counts as done, on the page and in the closed line; and the only chat there is may be such a one.
     same(Feed.done(s, clock), 1); check(words.contains("1 done today"))
     var t = s; (t.chats, t.earlier) = ([s.chats[1]], []); let only = Feed(t, [:], clock) { _ in false }.input

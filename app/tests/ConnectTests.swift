@@ -483,7 +483,7 @@ extension Yard {
     }),
     ("the licences of what others wrote are in the app", {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let here = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appendingPathComponent("Notch hub.app/Contents/Resources/THIRD-PARTY.md")
+        let here = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appendingPathComponent("Skein.app/Contents/Resources/THIRD-PARTY.md")
         let its = try Data(contentsOf: here)
         same(its, try Data(contentsOf: root.appendingPathComponent("THIRD-PARTY.md"))); check(its.count > 1000)
     }),

@@ -34,7 +34,7 @@ private let now = 1_000_000.0
         check(!pane.view.isHidden, "no glass at \(i)", line: line)
         let want = CGRect(x: on.minX, y: high - on.maxY, width: on.width, height: on.height), has = pane.view.frame
         check(abs(has.minX - want.minX) + abs(has.minY - want.minY) + abs(has.maxX - want.maxX) + abs(has.maxY - want.maxY) < 0.001, "\(has) is not \(want) at \(i)", line: line)
-        if pane.kind == .glass { check((pane.glass.value(forKey: "cornerRadius") as? Double) == its.corner, "corner at \(i)", line: line) }
+        if pane.kind == .glass { check((pane.glass.value(forKey: "cornerRadius") as? Double) == its.corner + GlassPane.over, "corner at \(i)", line: line) }
     }
     return (there, sizes.count)
 }
@@ -131,12 +131,11 @@ private func points(_ path: CGPath) -> [CGPoint] {
             func light(_ px: Double, _ py: Double) -> Double { Double(rep.colorAt(x: Int(px * 2), y: Int(py * 2))!.brightnessComponent) }
             // White lies behind, and the glass is dark; flat grey would be the stand-in of a window that is not active.
             check(light(f.midX, f.maxY - 20) < 0.3, "the glass lets \(light(f.midX, f.maxY - 20)) through at \(t)")
-            // Nowhere along its edge the ground itself: no gap, no square corner. The rim is brightest in the corners, 0.51 over white.
+            // Nowhere along its edge the ground itself: no gap, no square corner.
             var most = 0.0
             for py in stride(from: f.minY - 1, through: f.maxY + 1, by: 0.5) { for px in stride(from: f.minX - 1, through: f.maxX + 1, by: 0.5) where px < f.minX + 5 || px > f.maxX - 5 || py < f.minY + 5 || py > f.maxY - 5 { most = max(most, light(px, py)) } }
-            check(most < 0.62, "ground of \(most) shows at the edge at \(t)")
-            // And the rim is there: brighter than the glass inside.
-            check(most > light(f.midX, f.maxY - 20) + 0.05, "no rim at \(t): \(most)")
+            // And no bright line, which the system draws along its glass; it was 0.51 over white.
+            check(most < light(f.midX, f.maxY - 20) + 0.05, "a line of \(most) at the edge at \(t)")
             guard t == 4 else { continue }
             // The glass has a shadow of its own. If it reached out of the black, the page would be darker at the right, where the glass is near its edge.
             for y in [100.0, 200, 280] { for d in [1.0, 5, 10, 20, 30, 40] {

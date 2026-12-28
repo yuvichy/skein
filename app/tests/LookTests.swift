@@ -42,7 +42,7 @@ private typealias A = Design.Arrive
     }.sorted { ($0.1.minY, $0.1.minX) < ($1.1.minY, $1.1.minX) }
 }
 /// The words at the left of the camera.
-@MainActor private func beside(_ m: Model) -> String { words(m).filter { $0.1.minY < 16 && $0.1.minX < m.place.camera.lowerBound }.map(\.0).joined() }
+@MainActor private func beside(_ m: Model) -> String { m.stage.stripRuns.filter { $0.1.x < m.place.camera.lowerBound }.sorted { $0.1.x < $1.1.x }.map(\.0.text).joined() }
 /// The surfaces of the answers, from the top.
 @MainActor private func surfaces(_ m: Model) -> [CGRect] {
     m.stage.asking.root.all.compactMap { $0 as? PlateLayer }.filter { !$0.isHidden }.compactMap { ($0.sublayers?.first as? CAShapeLayer)?.path?.boundingBoxOfPath }.sorted { $0.minY < $1.minY }

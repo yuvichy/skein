@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the notch app with the Command Line Tools: core and app from their sources into build/app, no Xcode, nothing
 # installed or started.
-#   app/build.sh          build "build/app/Notch hub.app", signed ad hoc
+#   app/build.sh          build "build/app/Skein.app", signed ad hoc
 #   app/build.sh test     build, then run the tests
 # Delete when the app is built some other way.
 set -euo pipefail
@@ -9,7 +9,7 @@ set -euo pipefail
 HERE="$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd -P)"
 ROOT="$(dirname "$HERE")"
 OUT="$ROOT/build/app"
-APP="$OUT/Notch hub.app"
+APP="$OUT/Skein.app"
 mkdir -p "$OUT" "$APP/Contents/MacOS"
 command -v swiftc >/dev/null || { echo "swiftc not found: run xcode-select --install" >&2; exit 1; }
 
@@ -33,7 +33,7 @@ if [[ ! -e libHubCore.a || -n "$(find "$ROOT/core/HubCore" -newer libHubCore.a -
 fi
 FLAGS+=(-wmo -I . -L . -lHubCore)
 # The app, and a tool for pictures and measurements. Of the window code it has only the glass, whose window can never come to the screen.
-swiftc "${FLAGS[@]}" -module-name NotchHub "$HERE"/*.swift "$HERE"/window/*.swift -o "$APP/Contents/MacOS/notch-hub" & app=$!
+swiftc "${FLAGS[@]}" -module-name Skein "$HERE"/*.swift "$HERE"/window/*.swift -o "$APP/Contents/MacOS/skein" & app=$!
 swiftc "${FLAGS[@]}" -module-name HubLab "$HERE"/*.swift "$HERE"/window/Glass.swift "$HERE"/tool/*.swift -o hub-lab & tool=$!
 wait $app
 wait $tool

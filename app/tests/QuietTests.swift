@@ -114,7 +114,7 @@ import AppKit
         turn(5) { app.model != nil }
         guard let m = app.model else { check(false, "no state"); return }
         let menu = app.menu, film = "Quiet During Full-Screen Video and Games"
-        same(menu.items.map(\.title), ["Notifications", film, "", "Quit Notch Hub"])
+        same(menu.items.map(\.title), ["Notifications", film, "", "Quit Skein"])
         /// As it looks when it opens: with a check mark or without, and "-" where it cannot be chosen.
         func looks() -> [String] { menu.update(); return menu.items.prefix(2).map { ($0.state == .on ? "on" : "off") + ($0.isEnabled ? "" : " -") } }
         same(looks(), ["on", "on"])

@@ -10,7 +10,7 @@ set -euo pipefail
 
 HERE="$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd -P)"
 ID="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$HERE/Info.plist")"
-NAME="Notch hub.app"
+NAME="Skein.app"
 APP="$HOME/Applications/$NAME"
 STATE="$HOME/.local/state/autopilot-app"
 KEPT="$STATE/before/$NAME"
@@ -104,7 +104,7 @@ cat > "$JOB" <<PLIST
 <plist version="1.0">
 <dict>
 	<key>Label</key><string>$ID</string>
-	<key>ProgramArguments</key><array><string>$APP/Contents/MacOS/notch-hub</string></array>
+	<key>ProgramArguments</key><array><string>$APP/Contents/MacOS/skein</string></array>
 	<key>RunAtLoad</key><true/>
 	<key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
 	<key>ProcessType</key><string>Interactive</string>

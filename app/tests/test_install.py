@@ -11,7 +11,7 @@ import time
 import unittest
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ID = "io.github.yuvichy.notch-hub"
+ID = "io.github.yuvichy.skein"
 
 LAUNCHCTL = r"""#!/bin/bash
 pid="$FAKE/pid"
@@ -40,8 +40,8 @@ BUILD = """#!/bin/bash
 set -e
 [ -z "$1" ] || [ "$1" = test ] || exit 3
 [ "$1" != test ] || [ ! -e "$FAKE/tests-fail" ] || exit 1
-a="$(dirname "$(dirname "$0")")/build/app/Notch hub.app"; rm -rf "$a"; mkdir -p "$a/Contents/MacOS"
-cp "$(dirname "$0")/Info.plist" "$a/Contents/"; cp "$FAKE/program" "$a/Contents/MacOS/notch-hub"; chmod 755 "$a/Contents/MacOS/notch-hub"
+a="$(dirname "$(dirname "$0")")/build/app/Skein.app"; rm -rf "$a"; mkdir -p "$a/Contents/MacOS"
+cp "$(dirname "$0")/Info.plist" "$a/Contents/"; cp "$FAKE/program" "$a/Contents/MacOS/skein"; chmod 755 "$a/Contents/MacOS/skein"
 codesign --force --sign - "$a" 2>/dev/null
 """
 
@@ -59,8 +59,8 @@ class InstallTest(unittest.TestCase):
         self.script = os.path.join(app, "install.sh")
         self.write(os.path.join(app, "build.sh"), BUILD)
         self.write(os.path.join(self.fake, "launchctl"), LAUNCHCTL)
-        self.app = os.path.join(self.home, "Applications/Notch hub.app")
-        self.program = os.path.join(self.app, "Contents/MacOS/notch-hub")
+        self.app = os.path.join(self.home, "Applications/Skein.app")
+        self.program = os.path.join(self.app, "Contents/MacOS/skein")
         self.job = os.path.join(self.home, "Library/LaunchAgents", ID + ".plist")
         self.addCleanup(self.launchctl, "bootout")
 
@@ -166,7 +166,7 @@ class InstallTest(unittest.TestCase):
         self.assertIn("the version before still runs", p.stderr)
         self.assertEqual((self.content(), os.path.exists(self.job)), (old, True))
         self.assertIn("state = running", self.launchctl("print"))
-        self.assertEqual(os.listdir(os.path.dirname(self.app)), ["Notch hub.app"])
+        self.assertEqual(os.listdir(os.path.dirname(self.app)), ["Skein.app"])
 
     def test_an_old_version_that_cannot_be_put_away_runs_again(self):
         self.install()
@@ -206,7 +206,7 @@ class InstallTest(unittest.TestCase):
             p = self.install("remove")
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertEqual((os.path.exists(self.app), os.path.exists(self.job), self.launchctl("print")), (False, False, ""))
-            self.assertTrue(os.path.exists(os.path.join(state, "before/Notch hub.app/Contents/MacOS/notch-hub")))
+            self.assertTrue(os.path.exists(os.path.join(state, "before/Skein.app/Contents/MacOS/skein")))
         self.assertTrue(os.path.exists(os.path.join(state, "journal.jsonl")))
         p = self.install(program="#!/bin/sh\nexit 1\n")  # what the user took out does not come back
         self.assertEqual((p.returncode, os.path.exists(self.app)), (1, False))

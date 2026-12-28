@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Signs the app with a certificate of its own, which is made on this Mac at the first call.
-#   app/sign.sh "PATH/Notch hub.app"
+#   app/sign.sh "PATH/Skein.app"
 # An ad hoc signature is a new one with every build, and macOS then forgets the rights the user gave (Accessibility).
 # With the same certificate every version is the same app. The key never leaves this Mac and is worth nothing elsewhere.
 # Delete when the app is signed with a Developer ID.
@@ -16,7 +16,7 @@ RING="$TMP/ring.keychain-db"
 trap 'security delete-keychain "$RING" >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
 
 if [[ ! -e "$KEYS/cert.pem" ]]; then
-  printf '%s\n' '[req]' 'prompt=no' 'distinguished_name=n' 'x509_extensions=e' '[n]' 'CN=Notch hub, this Mac' \
+  printf '%s\n' '[req]' 'prompt=no' 'distinguished_name=n' 'x509_extensions=e' '[n]' 'CN=Skein, this Mac' \
     '[e]' 'basicConstraints=critical,CA:false' 'keyUsage=critical,digitalSignature' 'extendedKeyUsage=critical,codeSigning' > "$TMP/conf"
   "$SSL" req -x509 -newkey rsa:2048 -nodes -days 7300 -config "$TMP/conf" -keyout "$TMP/key.pem" -out "$TMP/cert.pem" 2>/dev/null
   mkdir -p "$KEYS"
@@ -27,7 +27,7 @@ fi
 
 # codesign reads keys only from a keychain on the user's list. So there is one for a moment, with a password nobody needs again.
 word="$("$SSL" rand -hex 24)"
-"$SSL" pkcs12 -export -name "Notch hub" -inkey "$KEYS/key.pem" -in "$KEYS/cert.pem" -out "$TMP/both.p12" -passout "pass:$word"
+"$SSL" pkcs12 -export -name "Skein" -inkey "$KEYS/key.pem" -in "$KEYS/cert.pem" -out "$TMP/both.p12" -passout "pass:$word"
 security create-keychain -p "$word" "$RING"
 security set-keychain-settings "$RING"
 security unlock-keychain -p "$word" "$RING"

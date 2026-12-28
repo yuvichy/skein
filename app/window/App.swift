@@ -617,7 +617,7 @@ import HubCore
             m.addItem(i)
         }
         m.addItem(.separator())
-        let i = NSMenuItem(title: "Quit Notch Hub", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        let i = NSMenuItem(title: "Quit Skein", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         i.target = NSApp
         m.addItem(i)
         return m

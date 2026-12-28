@@ -2,9 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleIdentifier</key><string>io.github.yuvichy.notch-hub</string>
-	<key>CFBundleName</key><string>Notch hub</string>
-	<key>CFBundleExecutable</key><string>notch-hub</string>
+	<key>CFBundleIdentifier</key><string>io.github.yuvichy.skein</string>
+	<key>CFBundleName</key><string>Skein</string>
+	<key>CFBundleExecutable</key><string>skein</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>0.1</string>
 	<key>CFBundleVersion</key><string>1</string>

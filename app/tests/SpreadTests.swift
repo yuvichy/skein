@@ -270,16 +270,19 @@ private func isStep(_ r: Rows.Row) -> Bool { if case .step = r { true } else { f
     func places(_ p: In, _ r: Rows) -> [Rows.Place] { PanelPage(input: p, rows: r, bar: nil).places }
     let a = chat("a", steps(2)), b = chat("b", agents: 3, steps(5)), c = quiet("c", 100)
     var p = page([a, b, c])
-    let one = rows(p, picks: "a"), two = rows(p, picks: "b")
-    for (x, y) in [(one, two), (two, one)] {
-        let m = Moves(from: Dictionary(uniqueKeysWithValues: places(p, x).map { ($0.id, (y: $0.y, isQuiet: false)) }), to: places(p, y), at: 0)
-        same(m.hops, []); check(m.shifts["b"] != nil)
-    }
+    let one = rows(p, picks: "a")
+    // On a full page a click gives the rows to another chat, and the ones below it make room.
+    let full = page([chat("a", agents: 4, steps(4)), chat("b", agents: 9, steps(6)), chat("c", agents: 3, steps(4))])
+    for x in ["a", "b", "c"] { for y in ["a", "b", "c"] where x != y {
+        let old = places(full, rows(full, picks: x)), m = Moves(from: Dictionary(uniqueKeysWithValues: old.map { ($0.id, (y: $0.y, isQuiet: false)) }), to: places(full, rows(full, picks: y)), at: 0)
+        same(m.hops, []); check(m.shifts["b"] != nil && m.shifts["c"] != nil, "\(x) to \(y): \(m.shifts)")
+    } }
     let old = places(p, one)
     p.chats[0].acts[1].to = now; p.chats[0].acts.append(step(0, nil, "Sows"))
     var r = one; look(&r, p, picks: "a")
     let m = Moves(from: Dictionary(uniqueKeysWithValues: old.map { ($0.id, (y: $0.y, isQuiet: false)) }), to: places(p, r), at: 0)
-    same(m.hops, []); check(m.shifts.values.allSatisfy { $0 == Design.Lines.row } && m.shifts.count == 3, "\(m.shifts)")
+    // A step that comes while one looks moves only the step before it, by one row; every chat stands still.
+    same(m.hops, []); same(Array(m.shifts.values), [Design.Lines.row]); check(m.shifts.keys.allSatisfy { $0.hasPrefix("@a@") }, "\(m.shifts)")
 }
 
 @MainActor private func said() {

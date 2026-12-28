@@ -846,7 +846,7 @@ private typealias S = Scenes
         same(said(sheet).count, 0)
 
         // Quitting: the last entry behind a right click, and the hooks that wait end at once.
-        same(app.menu.items.last?.title, "Quit Notch Hub")
+        same(app.menu.items.last?.title, "Quit Skein")
         same(app.menu.items.last?.action, #selector(NSApplication.terminate(_:)))
         y.chat("a", "waiting")
         let last = y.ask("a", "make b")

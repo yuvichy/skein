@@ -53,7 +53,7 @@ enum Programs {
         func line(_ j: JSON) -> [UInt8] { Array((try? JSONSerialization.data(withJSONObject: j)) ?? Data()) + [10] }
         var answers: [Int: JSON] = [:]
         _ = Child.run(program, ["app-server", "--listen", "stdio://"],
-                      input: line(["id": 1, "method": "initialize", "params": ["clientInfo": ["name": "notch_hub", "title": "Notch hub", "version": "1"]]]),
+                      input: line(["id": 1, "method": "initialize", "params": ["clientInfo": ["name": "skein", "title": "Skein", "version": "1"]]]),
                       folder: folder, seconds: seconds, more: ["HOME": home].merging(login.map { ["CODEX_HOME": $0] } ?? [:]) { $1 }) { said in
             guard let j = (try? JSONSerialization.jsonObject(with: said)) as? JSON, j["method"] == nil, let id = j.whole("id"), (1...4).contains(id) else { return [] }
             guard let result = j["result"] as? JSON else { return nil }
