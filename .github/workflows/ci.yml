@@ -13,9 +13,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: The app builds
+        run: app/build.sh
       - name: The core
         run: core/build.sh test
       - name: The hooks
         run: python3 app/tests/test_connect.py
-      - name: The app builds
-        run: app/build.sh

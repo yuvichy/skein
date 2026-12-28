@@ -11,6 +11,9 @@ import HubCore
 /// Commands: `shortcut`, `key down`, `type WORDS`, `enter`, `leave`, `at ROW`, `click ROW`, `carry ROW X,Y`, `drop`, `outside`,
 /// `shot OUT.png [X,Y,W,H]`. A row is named by its label. What would be opened or copied is only told.
 @MainActor enum Live {
+    /// What changes on the way. It belongs to the main thread; Swift 6.2 refuses a plain variable here.
+    @MainActor private final class Course { var isNew = true, last = "" }
+
     static func main(_ a: [String]) -> Never {
         guard a.count == 2 else { print("hub-lab --live SOCKET FOLDER"); exit(2) }
         run(home: NSHomeDirectory(), socket: a[0], folder: a[1])
@@ -32,14 +35,14 @@ import HubCore
         let camera = Camera(size: screen.frame.size, scale: 2, backdrop: nil)
         camera?.look(at: m.stage)
         m.home = home
-        var isNew = true
+        let course = Course()
         let watch = Watch(home: home, socket: socket, writes: folder == nil, autopilot: autopilot, cleaner: cleaner) { e in
             DispatchQueue.main.async {
                 switch e {
                 case var .news(n):
                     if let folder { n.state.chats.removeAll { !($0.folder ?? "").hasPrefix(folder) } }
                     m.take(n)
-                    if isNew { m.startsFresh(); isNew = false }
+                    if course.isNew { m.startsFresh(); course.isNew = false }
                     m.refresh(at: now())
                 case let .notice(n): m.add(n, at: now())
                 case let .tooLate(id): m.drop(id, at: now())
@@ -103,7 +106,6 @@ import HubCore
                 }
             }
         }
-        var last = ""
         Timer.scheduledTimer(withTimeInterval: 1 / 30, repeats: true) { _ in
             MainActor.assumeIsolated {
                 m.run(to: now())
@@ -111,8 +113,8 @@ import HubCore
                 let sheet: [String: Any] = ["says": m.scene?.sheet == nil ? [] : Render.measures(m).map { $0["text"]! }, "bar": m.machine.showsBar ? bar ?? "" : "", "writes": m.machine.typing != nil,
                                             "strip": [m.scene?.strip.title ?? "", m.scene?.strip.words ?? ""], "figure": m.scene?.strip.figure ?? "", "asks": m.asks.count, "replies": m.replies.count]
                 let line = String(decoding: try! JSONSerialization.data(withJSONObject: sheet, options: .sortedKeys), as: UTF8.self)
-                guard line != last else { return }
-                last = line
+                guard line != course.last else { return }
+                course.last = line
                 print("{\"at\":\(Date().timeIntervalSince1970)," + line.dropFirst())
                 fflush(stdout)
             }
