@@ -1,0 +1,20 @@
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    # Minutes on a Mac cost ten times as much in a private repository.
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: The core
+        run: core/build.sh test
+      - name: The hooks
+        run: python3 app/tests/test_connect.py
+      - name: The app builds
+        run: app/build.sh

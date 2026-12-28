@@ -1,0 +1,41 @@
+#!/usr/bin/python3 -I
+"""A stand-in for `claude -p`, for tests and for hub-lab --play: it gives a cleaner version of an idea as Claude Code answers
+the core's Cleaner, and asks nobody. Delete with the app.
+
+It works in the app's folder of an invented home and notes there in `claude-calls` what it was given, one line of JSON for each
+call. A file `claude.json` there changes the answer:
+  {"title": …, "text": …, "ready": true, "folder": "/work/garden"}   any of these
+  {"slow": 3}                                                        takes so many seconds
+  {"fails": 1}                                                       ends with this code and says nothing
+"""
+import json
+import os
+import re
+import sys
+import time
+
+HERE = os.getcwd()
+if not HERE.startswith(("/tmp/", "/private/tmp/")) or not HERE.endswith("/.local/state/autopilot-app"):
+    sys.exit("only in an invented home folder under /tmp")
+given = sys.stdin.read()
+# Each comes with the time when it was said.
+words = [re.sub(r"^\d{4}-\d\d-\d\d \d\d:\d\d: ", "", w) for w in given.split("Words, oldest first:\n", 1)[1].split("\n")[:-1]]
+with open("claude-calls", "a") as fh:
+    fh.write(json.dumps({"words": words, "arguments": sys.argv[1:]}) + "\n")
+try:
+    with open("claude.json") as fh:
+        want = json.load(fh)
+except OSError:
+    want = {}
+time.sleep(want.pop("slow", 0))
+if "fails" in want:
+    sys.exit(want["fails"])
+
+
+def big(s):
+    return s[:1].upper() + s[1:]
+
+
+said = " ".join(words)
+answer = {"title": big(" ".join(said.split()[:4]).rstrip(",.")), "text": ". ".join(map(big, words)) + ".", "ready": False, "folder": None}
+print(json.dumps({"type": "result", "is_error": False, "result": "", "structured_output": {**answer, **want}}))

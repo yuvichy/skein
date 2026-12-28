@@ -1,0 +1,151 @@
+#!/usr/bin/python3 -I
+"""A stand-in for autopilot, for tests and for hub-lab --play: it keeps a state.json as autopilot does, in the home folder it is
+given, and starts nothing at all. The keys are those of the real one:
+count_down, wait_for_clock and main there. Delete with the app.
+
+Beside the state it writes `calls`, one line of JSON for each call. A file `stand-in.json` changes what it does:
+  {"fails": {"on": "words"}}     that command says these words and ends with 1
+  {"slow": {"off": 3}}           that command takes so many seconds
+  {"refuses": "words"}           nothing starts, for this reason
+  {"chat": "ID"}                 the number of the chat that a start has
+"""
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import time
+
+HOME = os.environ["HOME"] + "/.claude/autopilot"
+if not HOME.startswith(("/tmp/", "/private/tmp/")):
+    sys.exit("only in an invented home folder under /tmp")
+STATE, HOLD_S, LOOKED_S = HOME + "/state.json", 600, 30
+
+
+def read(name):
+    try:
+        with open(f"{HOME}/{name}") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def save(st):
+    st["updated_at"] = time.time()
+    with open(f"{STATE}.{os.getpid()}", "w") as fh:
+        json.dump(st, fh)
+    os.replace(f"{STATE}.{os.getpid()}", STATE)
+
+
+def items():
+    with open(HOME + "/queue.md") as fh:
+        found = [line[6:].strip() for line in fh.read().split("\n") if line.startswith("- [ ] ")]
+    return found, [i for i in found if "#hold" not in i and "#needs-user" not in i and "@/" in i]
+
+
+def changed():
+    return os.stat(HOME + "/queue.md").st_mtime
+
+
+def tick():
+    """One look. True while a countdown runs."""
+    st, t = read("state.json"), time.time()
+    seconds = read("config.json").get("countdown_seconds", 120)
+    found, free = items()
+    st.update(last_tick=t, queue_mtime=changed(), waits={}, problem="", next=free[0] if free else None)
+    forced, clock = st.pop("run_now", None), st.pop("countdown", None)
+    st.setdefault("enabled", False)
+    working = st.get("session")
+
+    def start(item):
+        st["session"] = dict(name="autopilot-1", short="1", session_id=read("stand-in.json").get("chat", "pilot"), item=item, charged=item, started=t)
+        st.pop("not_started", None)
+        st.update(status="working", detail="", next=None)
+
+    refuses = read("stand-in.json").get("refuses")
+    if forced:
+        if refuses or working:
+            st["not_started"] = dict(item=forced, why=refuses or "at work: autopilot-1", at=t)
+        else:
+            start(forced)
+    elif working:
+        st["status"] = "working"
+    elif not st["enabled"]:
+        st.update(status="off", detail="turned off")
+    elif st.get("paused_until", 0) > t:
+        st["status"] = "paused"
+    elif not free:
+        st.update(status="idle", detail="queue empty")
+    else:
+        if not (clock and clock["item"] == free[0] and (t - clock["held_at"] <= HOLD_S if clock["held"] else True)):
+            clock = dict(item=free[0], seconds=seconds, starts_at=t + seconds, held=False)
+        if not clock["held"] and clock["starts_at"] <= t:
+            start(free[0])
+        else:
+            st.update(status="countdown", countdown=clock)
+    save(st)
+    return "countdown" in st
+
+
+def watch():
+    """What launchd does with the real one: look now, and stay while a countdown runs. Goes with the home folder."""
+    with open(HOME + "/one", "a") as one, open(HOME + "/lock", "a") as lock:
+        try:
+            fcntl.flock(one, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return
+        runs, end = True, time.time() + 300
+        while runs and time.time() < end and os.path.exists(HOME):
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            runs = tick()
+            fcntl.flock(lock, fcntl.LOCK_UN)
+            time.sleep(0.1)
+            st = read("state.json")
+            runs = runs or bool(st.get("run_now")) or "countdown" in st
+
+
+def main(cmd, *more):
+    if cmd == "watch":
+        return watch()
+    how = read("stand-in.json")
+    time.sleep(how.get("slow", {}).get(cmd, 0))
+    with open(HOME + "/calls", "a") as fh:
+        fh.write(json.dumps([cmd, *more]) + "\n")
+    if cmd in how.get("fails", {}):
+        sys.exit("autopilot: something before it\n" + how["fails"][cmd])
+    with open(HOME + "/lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        st, t = read("state.json"), time.time()
+        clock = st.get("countdown")
+        if cmd in ("hold", "go"):
+            if not clock:
+                sys.exit("no countdown is running")
+            if cmd == "go" and clock["held"]:
+                clock.update(held=False, starts_at=t + max(clock["left"], min(LOOKED_S, clock["seconds"])))
+            elif cmd == "hold":
+                clock.update(left=clock["left"] if clock["held"] else max(0, clock["starts_at"] - t), held=True, held_at=t)
+        elif cmd == "run":
+            if more[0] not in items()[0]:
+                sys.exit("no such open item in " + HOME + "/queue.md")
+            st["run_now"] = more[0]
+        else:
+            st.pop("countdown", None)
+            if cmd == "on":
+                st.update(enabled=True, paused_until=0, status="idle")
+            elif cmd == "off":
+                st.update(enabled=False, status="off")
+                st.pop("session", None)
+            elif cmd == "pause":
+                st.update(paused_until=t + float(more[0][:-1]) * 3600, status="paused")
+            elif cmd == "resume":
+                st.update(paused_until=0, status="idle")
+            elif cmd == "stop":
+                st.pop("session", None)
+            else:
+                sys.exit("unknown: " + cmd)
+        save(st)
+    if cmd in ("on", "resume", "go", "run"):
+        subprocess.Popen([os.path.abspath(__file__), "watch"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+main(*sys.argv[1:])

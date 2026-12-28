@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$CLAUDE_CODE_ENTRYPOINT$CLAUDE_CODE_SESSION_ATTENDED:${AUTOPILOT_SESSION+x}$CLAUDE_POPUP_OFF\" in sdk*|claude-desktop0:*|*:?*) ;; *) nc -U \"$HOME/.local/state/autopilot-app/ask.sock\" 2>/dev/null ;; esac; cat >/dev/null; exit 0",
+            "timeout": 86400
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$CLAUDE_CODE_ENTRYPOINT$CLAUDE_CODE_SESSION_ATTENDED:${AUTOPILOT_SESSION+x}$CLAUDE_POPUP_OFF\" in sdk*|claude-desktop0:*|*:?*) ;; *) w=$(nc -U \"$HOME/.local/state/autopilot-app/ask.sock\" 2>/dev/null) ;; esac; cat >/dev/null; case \"$w\" in \"The user wrote this reply in their notch app: \"*\"end of reply\") printf %s \"${w%end of reply}\" >&2; exit 2 ;; esac; exit 0",
+            "asyncRewake": true,
+            "timeout": 86400
+          }
+        ]
+      }
+    ]
+  }
+}
