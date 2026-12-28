@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/demo.webp" width="100%" alt="The panel opens, a click leads to the session in Claude, a session finishes, a question is answered from the keyboard">
+  <img src="docs/media/demo.gif" width="100%" alt="The panel opens, a click leads to the session in Claude, a session finishes, a question is answered from the keyboard">
 </p>
 
 Skein tails every Claude Code transcript on the machine, folds them into one state and draws it as a live timeline: sessions are lines, subagents are threads that branch off and merge back. Questions and permission requests surface in the notch and are answered from the keyboard, without switching windows.
