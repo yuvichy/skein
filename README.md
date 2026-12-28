@@ -105,7 +105,8 @@ State stays in `~/.local/state/autopilot-app`, config in `~/.config/autopilot-ap
 
 - Transcript formats are undocumented and can change with any Claude Code release. Unparsed data is shown as missing, not guessed.
 - Prompts are tested against a simulated Claude Code, with little use against the real one so far.
-- Built and used on one 14-inch MacBook Pro. The strip for displays without a notch has not been tried on real hardware.
+- One display at a time: with an external monitor attached, Skein stays on the MacBook. The strip for displays without a notch has not been tried on real hardware.
+- Built and used on one 14-inch MacBook Pro.
 - Codex: usage only, no sessions.
 - The code contains an idea list and a task runner ("autopilot") that are not part of this repository. They stay hidden without it.
 
