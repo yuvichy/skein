@@ -13,6 +13,27 @@
   <img src="docs/media/demo.webp" width="100%" alt="The panel opens, a click leads to the session in Claude, a session finishes, a question is answered from the keyboard">
 </p>
 
+Skein tails every Claude Code transcript on the machine, folds them into one state and draws it as a live timeline: sessions are lines, subagents are threads that branch off and merge back. Questions and permission requests surface in the notch and are answered from the keyboard, without switching windows.
+
+## Under the hood
+
+22,000 lines of Swift, 16,000 more of tests, built by `swiftc` and a shell script. No packages, no Xcode project.
+
+- **Transcript reader at 470 MB/s.** FSEvents wakes it and it resumes at its last byte offset. A SIMD16 scan drops irrelevant records before any JSON is parsed, and tool results over 32 KB are resolved in a single `memchr` pass without decoding. Typically under 500 ms from write to screen.
+- **One pure state machine.** Every pointer, keyboard and timing rule lives in a value type: `mutating func handle(_ e: Event, at now: Double) -> [Effect]`. It owns no window, no timer and no clock, so every race condition is a unit test.
+- **Closed-form springs.** Motion is solved analytically per timestep, not integrated. It is identical at 60 and 120 Hz and keeps its velocity when a target changes mid-flight. The edge that swells toward the pointer is a row of independently damped springs.
+- **Logarithmic time axis.** A cubic in log time spaces now, 1, 5 and 30 minutes evenly with continuous velocity, so a ten-second-old tool call and a twenty-minute-old agent share one line.
+- **Pixel tests without a screen.** `CARenderer` draws the app's real layer tree into a Metal texture. Tests read the pixels back, frame by frame, and fail on clipped text, overlap or anything off center: 740,000 assertions in total. The panels on this page come out of the same renderer.
+- **Asserted frame budgets.** The suite fails if a frame needs more than 4 ms of main-thread time at p98 while the panel opens.
+- **Keyboard arbitration.** Notifications never take focus. A bare Return is registered as a hot key while one is up: held, it dismisses; tapped, the keystroke is replayed into the frontmost app. That needs Accessibility access; without it, Return is only taken under the pointer. [All focus rules](docs/keyboard.md)
+- **Shell-aware permissions.** Commands are tokenized the way a shell would, through wrappers like `nohup` and `time`, to decide whether "Always allow" is a safe default.
+- **Liquid Glass without the SDK.** `NSGlassEffectView` is resolved at runtime, so the macOS 15 SDK builds it and older systems fall back to a blur.
+- **Fail-open hooks.** Prompts travel over a Unix socket. If Skein is not running, Claude Code asks as usual.
+
+The core runs headless: `core/build.sh && build/core/hub --json --real` prints the full state. Schema and settings are in [docs/state.md](docs/state.md). Usage comes from the local `claude` and `codex` binaries, without sending a prompt.
+
+<sub>Throughput measured on 578 MB of real transcripts, M1 Max, optimized build.</sub>
+
 ## Timeline
 
 <table>
@@ -52,23 +73,6 @@
 </table>
 
 A prompt takes focus only after two seconds without a keystroke elsewhere, and any key that is not an answer hands it back (that one keystroke can be lost). Full-screen video and games hold everything until they end.
-
-## Under the hood
-
-22,000 lines of Swift and 16,000 more of tests. No packages, no Xcode project: `swiftc` and a shell script.
-
-- **Transcript tailing.** FSEvents wakes a reader that resumes at its last byte offset. A SIMD scan rejects irrelevant records before any JSON is parsed, and tool results over 32 KB are resolved in a single `memchr` pass without decoding them. Typically under 500 ms from write to screen.
-- **Pure state machine.** Every pointer, keyboard and timing rule lives in one value type, `mutating func handle(_ e: Event, at now: Double) -> [Effect]`. It owns no window, timer or clock, so any race can be replayed in a test.
-- **Closed-form springs.** Motion is solved exactly for each timestep instead of integrated: identical at 60 and 120 Hz, and velocity carries over when a target changes mid-flight. The edge that swells toward the pointer is a row of independently damped springs.
-- **Logarithmic time axis.** A cubic in log time puts now, 1, 5 and 30 minutes at equal distances without a kink in speed, so a tool call from ten seconds ago and an agent from twenty minutes ago fit on one line.
-- **Offscreen rendering.** `CARenderer` draws the app's own layer tree into a Metal texture. The tests read pixels from it, and the panels on this page come out of it.
-- **Frame-stepped tests.** Animations are stepped frame by frame and checked for clipped text, overlap and centring, part of 740,000 assertions. Frame budgets are asserted too: 4 ms of main-thread time at p98 while the panel opens.
-- **Keyboard arbitration.** A notification never takes focus. It registers a bare Return as a hot key while it is up: held, it dismisses; tapped, the keystroke is replayed into the frontmost app. That needs Accessibility access; without it, Return is only taken under the pointer. [All focus rules](docs/keyboard.md)
-- **Shell-aware permissions.** Commands are tokenized the way a shell would, through wrappers like `nohup` and `time`, to decide whether "Always allow" is a safe default.
-- **Liquid Glass without the SDK.** `NSGlassEffectView` is resolved at runtime, so the macOS 15 SDK builds it and older systems fall back to a blur.
-- **Fail-open hooks.** Prompts travel over a Unix socket. If Skein is not running, Claude Code asks as usual.
-
-The core runs headless: `core/build.sh && build/core/hub --json --real` prints the full state. Schema and settings are in [docs/state.md](docs/state.md). Usage comes from the local `claude` and `codex` binaries, without sending a prompt.
 
 ## Install
 
