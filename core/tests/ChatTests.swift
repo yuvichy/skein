@@ -55,6 +55,12 @@ struct Script {
 }
 
 let me = Int(getpid())
+/// When this program began.
+let myBirth: Date = {
+    var info = proc_bsdinfo()
+    proc_pidinfo(getpid(), PROC_PIDTBSDINFO, 0, &info, Int32(MemoryLayout<proc_bsdinfo>.size))
+    return Date(timeIntervalSince1970: Double(info.pbi_start_tvsec))
+}()
 /// The way Claude Code writes the start of a process.
 let myStart: String = {
     var info = proc_bsdinfo(), t = tm()

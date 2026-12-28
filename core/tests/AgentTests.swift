@@ -153,10 +153,12 @@ let agentTests: [Test] = [
     }),
     ("agents: what an earlier process of the chat started is gone", {
         let h = Home(); h.chat("a", young(), status: "idle")
-        var one = young(400); one.user("Paint"); one.call("t1", "Read", ["file_path": "/x"])
-        h.agent("a1", one); h.age(inside + "agent-a1.jsonl", 398)
+        // The chat's process is this program: what it left must be older than that, also on a slow Mac, where it runs for minutes before it comes here.
+        let ago = max(398, Date().timeIntervalSince(myBirth) + 60).rounded(.up)
+        var one = young(ago + 2); one.user("Paint"); one.call("t1", "Read", ["file_path": "/x"])
+        h.agent("a1", one); h.age(inside + "agent-a1.jsonl", ago)
         let t = work(h).things
-        equal(t.map { $0.ended?.how }, [.gone]); equal(t[0].ended?.proof, .restart); equal(t[0].ended?.at, at(-398))
+        equal(t.map { $0.ended?.how }, [.gone]); equal(t[0].ended?.proof, .restart); equal(t[0].ended?.at, at(-ago))
         equal(Hub(home: h.path).read().chats[0].agentsAtWork, 0)
     }),
     ("runs: the queue by phase, and only the journal ends an agent", {
