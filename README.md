@@ -1,4 +1,4 @@
-<h1 align="center">Skein</h1>
+<h1 align="center">skein</h1>
 
 <p align="center">
   Claude Code sessions and their subagents, live in the MacBook notch.<br>
