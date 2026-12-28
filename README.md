@@ -2,7 +2,7 @@
 
 <p align="center">
   Claude Code sessions and their subagents, live in the MacBook notch.<br>
-  Swift and Core Animation. No dependencies, no network.
+  Native Swift on Core Animation. Zero dependencies, no network access of its own.
 </p>
 
 <p align="center">
@@ -51,7 +51,24 @@
   </tr>
 </table>
 
-A prompt takes keyboard focus only after two seconds without a keystroke elsewhere. Any key that is not an answer hands focus back; that one keystroke can be lost. Full-screen video and games suppress everything until they end.
+A prompt takes focus only after two seconds without a keystroke elsewhere, and any key that is not an answer hands it back (that one keystroke can be lost). Full-screen video and games hold everything until they end.
+
+## Under the hood
+
+22,000 lines of Swift and 16,000 more of tests. No packages, no Xcode project: `swiftc` and a shell script.
+
+- **Transcript tailing.** FSEvents wakes a reader that resumes at its last byte offset. A SIMD scan rejects irrelevant records before any JSON is parsed, and tool results over 32 KB are resolved in a single `memchr` pass without decoding them. Typically under 500 ms from write to screen.
+- **Pure state machine.** Every pointer, keyboard and timing rule lives in one value type, `mutating func handle(_ e: Event, at now: Double) -> [Effect]`. It owns no window, timer or clock, so any race can be replayed in a test.
+- **Closed-form springs.** Motion is solved exactly for each timestep instead of integrated: identical at 60 and 120 Hz, and velocity carries over when a target changes mid-flight. The edge that swells toward the pointer is a row of independently damped springs.
+- **Logarithmic time axis.** A cubic in log time puts now, 1, 5 and 30 minutes at equal distances without a kink in speed, so a tool call from ten seconds ago and an agent from twenty minutes ago fit on one line.
+- **Offscreen rendering.** `CARenderer` draws the app's own layer tree into a Metal texture. The tests read pixels from it, and the panels on this page come out of it.
+- **Frame-stepped tests.** Animations are stepped frame by frame and checked for clipped text, overlap and centring, part of 740,000 assertions. Frame budgets are asserted too: 4 ms of main-thread time at p98 while the panel opens.
+- **Keyboard arbitration.** A notification never takes focus. It registers a bare Return as a hot key while it is up: held, it dismisses; tapped, the keystroke is replayed into the frontmost app. That needs Accessibility access; without it, Return is only taken under the pointer. [All focus rules](docs/keyboard.md)
+- **Shell-aware permissions.** Commands are tokenized the way a shell would, through wrappers like `nohup` and `time`, to decide whether "Always allow" is a safe default.
+- **Liquid Glass without the SDK.** `NSGlassEffectView` is resolved at runtime, so the macOS 15 SDK builds it and older systems fall back to a blur.
+- **Fail-open hooks.** Prompts travel over a Unix socket. If Skein is not running, Claude Code asks as usual.
+
+The core runs headless: `core/build.sh && build/core/hub --json --real` prints the full state. Schema and settings are in [docs/state.md](docs/state.md). Usage comes from the local `claude` and `codex` binaries, without sending a prompt.
 
 ## Install
 
@@ -79,16 +96,6 @@ State stays in `~/.local/state/autopilot-app`, config in `~/.config/autopilot-ap
 | Hold Enter, release | page: open in Claude. Reply: dismiss. Prompt: submit |
 | Space | toggle, in multi-select |
 | Escape | close the page or leave a text field. Prompts stay |
-
-Focus rules: [docs/keyboard.md](docs/keyboard.md)
-
-## Internals
-
-- **Input:** FSEvents on Claude Code's transcripts, reading only appended bytes. Typically under 500 ms from write to screen.
-- **Prompts:** hooks talk to the app over a Unix socket and fail open. If Skein is not running, Claude Code prompts as usual.
-- **Usage:** read through the local `claude` and `codex` binaries. No prompt is sent, no tokens are spent.
-- **Tests:** animations are stepped frame by frame and checked for clipped text, overlap and centring, about 700,000 assertions.
-- **Headless:** `core/build.sh && build/core/hub --json --real` prints the full state. Schema and settings: [docs/state.md](docs/state.md)
 
 ## Limitations
 
